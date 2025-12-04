@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>StatLab Pro — Демографический анализ</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="app-wrapper" id="app">
+
+    <!-- Landing (hero) -->
+ <div id="landing" class="landing">
+  <video class="landing-bg-video" autoplay muted loop playsinline poster="poster.jpg">
+    <source src="./gerb0303.mp4" type="video/mp4">
+  </video>
+  <div class="landing-card">
+    <div class="landing-left">
+      <h1 class="landing-title">StatLab Pro</h1>
+      <p class="landing-sub">Элегантная панель для демографического анализа районов — минимализм и понятная визуализация.</p>
+      <ul class="landing-features">
+        <li>Интерактивные графики</li>
+        <li>Добавление локаций</li>
+        <li>Короткий тур‑обучение</li>
+      </ul>
+      <div class="landing-cta">
+        <button id="startBtn" class="btn primary large">Начать</button>
+        <button id="demoBtn" class="btn ghost">Посмотреть демо</button>
+      </div>
+      <p class="landing-note muted">Учебный проект — аккуратно и профессионально.</p>
+    </div>
+    <div class="landing-visual" aria-hidden="true">
+      <div class="card preview-card">
+        <div class="preview-bars">
+          <div class="bar b1"></div>
+          <div class="bar b2"></div>
+          <div class="bar b3"></div>
+          <div class="bar b4"></div>
+        </div>
+        <div class="preview-charts">
+          <div class="small-chart"></div>
+          <div class="small-chart"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <button id="landingClose" class="landing-skip" aria-label="Закрыть лендинг">Пропустить</button>
+</div>
+
+    <!-- Header -->
+    <header class="site-header" id="siteHeader">
+      <div class="header-inner">
+        <div class="brand">
+          <img src="./герб.webp" alt="Герб" class="gerb-icon" />
+          <svg class="logo-icon" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
+            <rect x="3" y="10" width="3" height="11" rx="1.5" fill="currentColor"/>
+            <rect x="9" y="6" width="3" height="15" rx="1.5" fill="currentColor"/>
+            <rect x="15" y="2" width="3" height="19" rx="1.5" fill="currentColor"/>
+          </svg>
+          <div class="brand-text">
+            <h1>StatLab Pro</h1>
+            <p class="brand-sub">Демографический анализ Республики Ингушетии</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="btn icon-btn theme-toggle" id="themeToggle" title="Сменить тему">🌙</button>
+          <button class="btn desktop-only" id="exportBtn">Экспорт</button>
+          <button class="btn desktop-only" id="infoBtn">О проекте</button>
+          <button class="btn desktop-only" id="infoAboutBtn">Справка</button>
+          <button class="btn icon-btn menu-btn mobile-only" id="menuBtn" aria-label="Открыть меню">
+            <span class="menu-bar"></span>
+            <span class="menu-bar"></span>
+            <span class="menu-bar"></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Offcanvas меню для мобильных/планшетов -->
+    <aside id="mobileMenu" class="mobile-menu">
+      <div class="mobile-menu-panel">
+        <button id="closeMobileMenu" class="mobile-menu-close" aria-label="Закрыть">✕</button>
+        <button class="btn" id="exportBtnMenu">Экспорт</button>
+        <button class="btn" id="infoBtnMenu">О проекте</button>
+        <button class="btn" id="infoAboutBtnMenu">Справка</button>
+      </div>
+    </aside>
+    <div id="menuBlur" class="menu-blur"></div>
+
+    <!-- Main grid -->
+    <main class="main-grid" id="mainGrid" aria-hidden="true">
+      <!-- Sidebar -->
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-section sidebar-search" data-tour="sidebar-search">
+          <input id="villageSearch" class="input" type="search" placeholder="Поиск населённого пункта или города">
+        </div>
+        <div class="sidebar-section" data-tour="sidebar-villages">
+          <h3 class="section-title">Населённые пункты и города</h3>
+          <div id="villageList" class="list"></div>
+        </div>
+        <div class="sidebar-section" data-tour="sidebar-quick-stats">
+          <h3 class="section-title">Быстрая статистика</h3>
+          <div class="quick-stats">
+            <div class="stat">
+              <div class="stat-title">Дети до 6</div>
+              <div class="stat-value" id="quickChildren">—</div>
+            </div>
+            <div class="stat">
+              <div class="stat-title">Взрослые 30–59</div>
+              <div class="stat-value" id="quickAdults">—</div>
+            </div>
+            <div class="stat">
+              <div class="stat-title">Пожилые 60+</div>
+              <div class="stat-value" id="quickSeniors">—</div>
+            </div>
+          </div>
+        </div>
+        <div class="sidebar-section" data-tour="sidebar-add">
+          <button class="dropdown-toggle" data-target="addLocationPanel">Добавить населённый пункт ▾</button>
+          <div id="addLocationPanel" class="panel hidden">
+            <form id="addLocationForm" class="form-compact" novalidate>
+              <label class="field">
+                <span class="field-label">Тип</span>
+                <select id="locationType" class="input">
+                  <option value="village">Село</option>
+                  <option value="town">Посёлок</option>
+                  <option value="city">Город</option>
+                  <option value="district">Район</option>
+                </select>
+              </label>
+              <label class="field">
+                <span class="field-label">Название</span>
+                <input id="locationName" class="input" type="text" required>
+              </label>
+              <label class="field">
+                <span class="field-label">Население</span>
+                <input id="locationPopulation" class="input" type="number" min="1" required>
+              </label>
+              <div class="grid-2">
+                <label class="field"><span class="field-label">Дети (%)</span>
+                  <input id="childrenPercent" class="input" type="number" step="0.01" min="0" max="100" value="10.11">
+                </label>
+                <label class="field"><span class="field-label">Подростки (%)</span>
+                  <input id="teensPercent" class="input" type="number" step="0.01" min="0" max="100" value="11.69">
+                </label>
+                <label class="field"><span class="field-label">Молодёжь (%)</span>
+                  <input id="youthPercent" class="input" type="number" step="0.01" min="0" max="100" value="12.11">
+                </label>
+                <label class="field"><span class="field-label">Взрослые (%)</span>
+                  <input id="adultsPercent" class="input" type="number" step="0.01" min="0" max="100" value="42.89">
+                </label>
+                <label class="field"><span class="field-label">Пожилые (%)</span>
+                  <input id="seniorsPercent" class="input" type="number" step="0.01" min="0" max="100" value="18.8">
+                </label>
+                <label class="field"><span class="field-label">Долгожители (%)</span>
+                  <input id="longliversPercent" class="input" type="number" step="0.01" min="0" max="100" value="4.4">
+                </label>
+              </div>
+              <div class="grid-2">
+                <label class="field"><span class="field-label">Мужчины (%)</span>
+                  <input id="menPercent" class="input" type="number" step="0.01" min="0" max="100" value="45.44">
+                </label>
+                <label class="field"><span class="field-label">Женщины (%)</span>
+                  <input id="womenPercent" class="input" type="number" step="0.01" min="0" max="100" value="54.56">
+                </label>
+              </div>
+              <div class="form-actions">
+                <button type="button" class="btn ghost" id="clearFormBtn">Очистить</button>
+                <button type="submit" class="btn primary" id="saveLocationBtn" data-tour="save-location">Сохранить</button>
+              </div>
+            </form>
+          </div>
+        </div>
+        <div class="sidebar-section" data-tour="sidebar-custom">
+          <h3 class="section-title">Мои локации <span id="customLocationsCount" class="muted">0</span></h3>
+          <div id="customLocationsList" class="list small">
+            <div class="empty muted">Пока нет — добавьте первую локацию</div>
+          </div>
+        </div>
+      </aside>
+      <!-- Content -->
+      <section class="content">
+        <div class="page-header">
+          <h2 id="pageTitle">Обзор</h2>
+          <div class="page-controls">
+            <button id="refreshBtn" class="btn ghost" data-tour="refresh">Обновить</button>
+          </div>
+        </div>
+        <div class="metrics">
+          <div class="card big">
+            <div class="card-title">Общее население</div>
+            <div class="card-value" id="totalPopulation">—</div>
+            <div class="card-sub" id="populationChange">—</div>
+          </div>
+          <div class="card">
+            <div class="card-title">Дети до 6</div>
+            <div class="card-value" id="childrenCount">—</div>
+            <div class="card-sub">10.11%</div>
+          </div>
+          <div class="card">
+            <div class="card-title">Подростки 7–17</div>
+            <div class="card-value" id="teensCount">—</div>
+            <div class="card-sub">11.69%</div>
+          </div>
+          <div class="card">
+            <div class="card-title">Взрослые 30–59</div>
+            <div class="card-value" id="adultsCount">—</div>
+            <div class="card-sub">42.89%</div>
+          </div>
+          <div class="card">
+            <div class="card-title">Пожилые 60+</div>
+            <div class="card-value" id="seniorsCount">—</div>
+            <div class="card-sub">18.8%</div>
+          </div>
+        </div>
+        <div class="charts">
+          <div class="chart-card" data-tour="chart-age">
+            <div class="chart-head"><h3>Возрастная структура</h3></div>
+            <div class="chart-area"><canvas id="ageChart"></canvas></div>
+          </div>
+          <div class="chart-card" data-tour="chart-gender">
+            <div class="chart-head"><h3>Гендерный состав</h3></div>
+            <div class="chart-area small" id="genderPreview"></div>
+            <div class="chart-area"><canvas id="genderChart"></canvas></div>
+          </div>
+          <div class="chart-card" data-tour="chart-education">
+            <div class="chart-head"><h3>Уровень образования</h3></div>
+            <div class="chart-area"><canvas id="educationChart"></canvas></div>
+          </div>
+          <div class="chart-card" data-tour="chart-comparison">
+            <div class="chart-head"><h3>Сравнение сёл и городов</h3></div>
+            <div class="chart-area"><canvas id="comparisonChart"></canvas></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer" id="siteFooter" aria-hidden="true">
+      <div class="footer-inner">© StatLab Pro — проект. Руководитель: Аушев А.А.</div>
+    </footer>
+  </div>
+
+  <!-- UNIVERSAL MODAL BLUR-OVERLAY (для обеих морф-модалок!) -->
+  <div id="modalBlur" class="modal-blur"></div>
+
+  <!-- Modal "О проекте" -->
+  <div id="infoProjectModal" class="modal-info" aria-hidden="true">
+    <div class="modal-panel">
+      <header class="modal-header">
+        <h3 class="modal-title">О проекте</h3>
+        <button class="btn icon-btn" id="infoProjectCloseBtn" aria-label="Закрыть">✕</button>
+      </header>
+      <div class="modal-body">
+        <p><strong>Тема:</strong> «Статистика знает всё!»</p>
+        <p><strong>Автор:</strong> Джандаров Ибрагим Хамзатович — класс 9 «Б»</p>
+        <p class="muted">Демонстрационная панель — данные для учебного проекта.</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn primary" id="infoProjectOkBtn">Понятно</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal "Справка" -->
+  <div id="infoAboutModal" class="modal modal-info hidden" role="dialog" aria-modal="true">
+    <div class="modal-panel">
+      <header class="modal-header">
+        <h3 class="modal-title">Сёла и города Ингушетии</h3>
+        <button class="btn icon-btn" id="infoAboutCloseBtn" aria-label="Закрыть">✕</button>
+      </header>
+      <div class="modal-body">
+        <p><strong>В Республике Ингушетия:</strong></p>
+        <ul>
+          <li>Городов: <b>5</b> (Назрань, Магас, Малгобек, Карабулак, Сунжа)</li>
+          <li>Районы: <b>4</b >(Джейрахский район, Малгобекский район, Назрановский район, Сунженский район,) </li>
+          <li>Округов: <b>5</b></li>
+          <li>Всего населённых пунктов: <b>25+</b></li>
+        </ul>
+        <p>Каждый населённый пункт уникален по населению, возрасту, структуре и истории.</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn primary" id="infoAboutOkBtn">Понятно</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tour overlay -->
+  <div id="tourOverlay" class="tour-overlay hidden" aria-hidden="true"></div>
+  <!-- Toast container -->
+  <div id="toastContainer" aria-live="polite" class="toast-container"></div>
+</body>
+</html>
